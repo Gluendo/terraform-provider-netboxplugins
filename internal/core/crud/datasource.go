@@ -94,7 +94,7 @@ func (d *DataSource) Read(ctx context.Context, req datasource.ReadRequest, resp 
 		resp.Diagnostics.AddError(fmt.Sprintf("Cannot read %s", name), err.Error())
 		return
 	}
-	cft, err := d.customFieldTypes(ctx, d.srv)
+	cft, err := d.customFieldTypes(ctx, d.srv, d.returnedCustomFields(obj))
 	if err != nil {
 		resp.Diagnostics.AddError("Cannot read custom field definitions", err.Error())
 		return

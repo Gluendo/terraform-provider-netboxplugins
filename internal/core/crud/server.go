@@ -25,9 +25,8 @@ type ServerData struct {
 
 	warned sync.Map // plugin name -> struct{}
 
-	cfOnce  sync.Once
+	cfMu    sync.Mutex
 	cfTypes shape.CustomFieldTypes
-	cfErr   error
 }
 
 // CheckPlugin returns an error when p is not installed, and a warning, once
@@ -65,29 +64,43 @@ func (s *ServerData) CheckPlugin(p *model.Plugin) diag.Diagnostics {
 	return diags
 }
 
-// CustomFieldTypes returns the type of every custom field defined in NetBox,
-// read once per provider run.
-func (s *ServerData) CustomFieldTypes(ctx context.Context) (shape.CustomFieldTypes, error) {
-	s.cfOnce.Do(func() {
-		items, err := s.Client.List(ctx, "/api/extras/custom-fields/", nil, 0)
-		if err != nil {
-			s.cfErr = fmt.Errorf("read custom field definitions: %w", err)
-			return
+// CustomFieldTypes returns the type of every custom field defined in NetBox.
+// The definitions are read on first use and read again when names holds a
+// field they lack, such as one created earlier in the same apply.
+func (s *ServerData) CustomFieldTypes(ctx context.Context, names []string) (shape.CustomFieldTypes, error) {
+	s.cfMu.Lock()
+	defer s.cfMu.Unlock()
+	if s.cfTypes != nil && hasAll(s.cfTypes, names) {
+		return s.cfTypes, nil
+	}
+	items, err := s.Client.List(ctx, "/api/extras/custom-fields/", nil, 0)
+	if err != nil {
+		return nil, fmt.Errorf("read custom field definitions: %w", err)
+	}
+	// A new map, never a mutated one: callers may still hold the previous map.
+	defs := shape.CustomFieldTypes{}
+	for _, it := range items {
+		name, _ := it["name"].(string)
+		var typ string
+		switch t := it["type"].(type) {
+		case string:
+			typ = t
+		case map[string]any:
+			typ, _ = t["value"].(string)
 		}
-		s.cfTypes = shape.CustomFieldTypes{}
-		for _, it := range items {
-			name, _ := it["name"].(string)
-			var typ string
-			switch t := it["type"].(type) {
-			case string:
-				typ = t
-			case map[string]any:
-				typ, _ = t["value"].(string)
-			}
-			if name != "" {
-				s.cfTypes[name] = typ
-			}
+		if name != "" {
+			defs[name] = typ
 		}
-	})
-	return s.cfTypes, s.cfErr
+	}
+	s.cfTypes = defs
+	return defs, nil
+}
+
+func hasAll(defs shape.CustomFieldTypes, names []string) bool {
+	for _, n := range names {
+		if _, ok := defs[n]; !ok {
+			return false
+		}
+	}
+	return true
 }

@@ -66,7 +66,7 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 	if resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...); resp.Diagnostics.HasError() {
 		return
 	}
-	cft, err := r.customFieldTypes(ctx, r.srv)
+	cft, err := r.customFieldTypes(ctx, r.srv, r.plannedCustomFields(plan.Attributes()))
 	if err != nil {
 		resp.Diagnostics.AddError("Cannot read custom field definitions", err.Error())
 		return
@@ -104,7 +104,7 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 		resp.Diagnostics.AddError(fmt.Sprintf("Cannot read %s %d", r.typeName(), id), err.Error())
 		return
 	}
-	cft, err := r.customFieldTypes(ctx, r.srv)
+	cft, err := r.customFieldTypes(ctx, r.srv, r.returnedCustomFields(obj))
 	if err != nil {
 		resp.Diagnostics.AddError("Cannot read custom field definitions", err.Error())
 		return
@@ -125,7 +125,7 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 		resp.Diagnostics.AddError("Missing id in state", r.typeName())
 		return
 	}
-	cft, err := r.customFieldTypes(ctx, r.srv)
+	cft, err := r.customFieldTypes(ctx, r.srv, r.plannedCustomFields(plan.Attributes()))
 	if err != nil {
 		resp.Diagnostics.AddError("Cannot read custom field definitions", err.Error())
 		return

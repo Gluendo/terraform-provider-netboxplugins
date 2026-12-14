@@ -37,12 +37,41 @@ func (c *codec) attrTypes() map[string]attr.Type {
 }
 
 // customFieldTypes returns custom field definitions when the model has
-// custom fields.
-func (c *codec) customFieldTypes(ctx context.Context, srv *ServerData) (shape.CustomFieldTypes, error) {
+// custom fields; names are the custom fields about to be converted.
+func (c *codec) customFieldTypes(ctx context.Context, srv *ServerData, names []string) (shape.CustomFieldTypes, error) {
 	if !c.model.HasKind(model.KindCustomFields) {
 		return nil, nil
 	}
-	return srv.CustomFieldTypes(ctx)
+	return srv.CustomFieldTypes(ctx, names)
+}
+
+// plannedCustomFields returns the custom field names set in Terraform values.
+func (c *codec) plannedCustomFields(attrs map[string]attr.Value) []string {
+	var names []string
+	for i := range c.model.Fields {
+		if f := &c.model.Fields[i]; f.Kind == model.KindCustomFields {
+			if m, ok := attrs[f.Name].(types.Map); ok && !m.IsNull() && !m.IsUnknown() {
+				for k := range m.Elements() {
+					names = append(names, k)
+				}
+			}
+		}
+	}
+	return names
+}
+
+// returnedCustomFields returns the custom field names in an API object.
+func (c *codec) returnedCustomFields(obj map[string]any) []string {
+	var names []string
+	for i := range c.model.Fields {
+		if f := &c.model.Fields[i]; f.Kind == model.KindCustomFields {
+			m, _ := obj[f.API].(map[string]any)
+			for k := range m {
+				names = append(names, k)
+			}
+		}
+	}
+	return names
 }
 
 // payload builds the API body from planned values. With prior set, only
