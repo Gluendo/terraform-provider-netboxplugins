@@ -1,0 +1,40 @@
+# netbox-lifecycle: hardware end-of-life dates, vendors, support contracts and
+# licences.
+name: lifecycle
+title: NetBox Lifecycle
+package: netbox-lifecycle
+status_key: netbox_lifecycle
+api_prefix: lifecycle
+maturity: experimental
+compatibility:
+  - netbox: ">= 4.6.0, < 4.7.0"
+    plugin: ">= 1.1.9, < 1.1.11"
+  - netbox: ">= 4.7.0, < 4.8.0"
+    plugin: ">= 1.1.10, < 1.2.0"
+models:
+  - endpoint: vendor
+    name: vendor
+  - endpoint: sku
+    name: support_sku
+  - endpoint: supportcontract
+    name: support_contract
+  - endpoint: supportcontractassignment
+    name: support_contract_assignment
+    overrides:
+      end:
+        description: End date of this assignment, when it differs from the contract's.
+      license:
+        description: Licence assignment the contract covers.
+      module:
+        description: Module the contract covers; set device to the module's device as well.
+  - endpoint: license
+    name: license
+  - endpoint: licenseassignment
+    name: license_assignment
+  - endpoint: hardwarelifecycle
+    name: hardware_lifecycle
+    overrides:
+      assigned_object_type:
+        description: Object type the dates apply to, dcim.devicetype or dcim.moduletype.
+      assigned_object_id:
+        description: ID of the device type or module type.

@@ -16,6 +16,7 @@ Resources are named `netboxplugins_<plugin>_<model>`. Core objects (IP addresses
 | ------ | --------- | ----------- |
 | [netbox-plugin-dns](https://github.com/peteeckel/netbox-plugin-dns) | `netboxplugins_dns_*` | NetBox 4.6 with 1.6, NetBox 4.7 with 1.7 |
 | [netbox-data-flows](https://github.com/Alef-Burzmali/netbox-data-flows) | `netboxplugins_dataflows_*` | NetBox 4.6 with 1.5, NetBox 4.7 with 1.6 |
+| [netbox-lifecycle](https://github.com/DanSheps/netbox-lifecycle) | `netboxplugins_lifecycle_*` | NetBox 4.6 with 1.1.9, NetBox 4.7 with 1.1.11 |
 
 A resource whose plugin is not installed fails with an error naming the plugin. Other versions work with a warning.
 
