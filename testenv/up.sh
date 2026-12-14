@@ -26,7 +26,7 @@ admin_password="acctest-admin"
 extra_env=()
 for kv in ${NETBOX_EXTRA_ENV:-}; do extra_env+=(-e "$kv"); done
 
-"$engine" run -d --name "$name" --network "$name" -p "127.0.0.1:${PORT}:8080" "${extra_env[@]}" \
+"$engine" run -d --name "$name" --network "$name" -p "127.0.0.1:${PORT}:8080" ${extra_env[@]+"${extra_env[@]}"} \
   -e DB_HOST="${name}-pg" -e DB_NAME=netbox -e DB_USER=netbox -e DB_PASSWORD=acctest \
   -e REDIS_HOST="${name}-redis" -e REDIS_DATABASE=0 \
   -e REDIS_CACHE_HOST="${name}-redis" -e REDIS_CACHE_DATABASE=1 \
